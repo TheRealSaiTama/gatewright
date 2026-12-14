@@ -1,0 +1,9 @@
+.venv/
+.venv*/
+tools/
+gatewright-out/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.git/

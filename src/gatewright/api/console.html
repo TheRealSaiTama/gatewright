@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatewright Console</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #0d1117; color: #e6edf3; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { color: #8b949e; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .panel { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select, button { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+  button { background: #238636; border-color: #2ea043; cursor: pointer; font-weight: 600; }
+  button.secondary { background: #21262d; border-color: #30363d; }
+  pre { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; max-height: 300px; overflow: auto; font-size: 12px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-right: 6px; }
+  .confirmed { background: #0f3d23; color: #56d364; }
+  .unconfirmed { background: #2d2610; color: #e3b341; }
+  .rejected { background: #1c2128; color: #8b949e; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <h1>Gatewright Console</h1>
+  <div class="sub">Dual-graph agentic security auditor &middot; Ownership Gate + Evidence Gate</div>
+
+  <div class="panel">
+    <div class="row">
+      <input id="target" placeholder="https://github.com/org/repo or local path" style="flex:1; min-width:260px;">
+      <select id="mode">
+        <option value="repo">Mode A: Repo</option>
+        <option value="url">Mode B: URL (requires signed scope)</option>
+      </select>
+      <button onclick="startTask()">Start Audit Task</button>
+      <button class="secondary" onclick="refreshTasks()">Refresh Tasks</button>
+    </div>
+    <div id="status" style="margin-top:8px; color:#8b949e;"></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Live Agent Tree (SSE)</h2>
+      <pre id="events">Waiting for task...</pre>
+    </div>
+    <div class="panel">
+      <h2>Dual-Graph Overview</h2>
+      <pre id="graph">Select or launch a task.</pre>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <h2>Findings (Confirmed Headline vs Appendix)</h2>
+    <div id="findings">No findings loaded.</div>
+  </div>
+
+<script>
+let es = null;
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+async function startTask() {
+  const target = document.getElementById("target").value.trim();
+  const mode = document.getElementById("mode").value;
+  if (!target) return;
+  const res = await fetch("/tasks", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({target, mode})
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById("status").textContent = "Error: " + (data.error || res.status);
+    return;
+  }
+  document.getElementById("status").textContent = "Task started: " + data.task_id;
+  watchTask(data.task_id);
+}
+function watchTask(taskId) {
+  if (es) es.close();
+  const log = document.getElementById("events");
+  log.textContent = "";
+  es = new EventSource("/tasks/" + encodeURIComponent(taskId) + "/events");
+  const append = (e) => {
+    log.textContent += e.type + ": " + e.data + "\n";
+    log.scrollTop = log.scrollHeight;
+    loadDetails(taskId);
+  };
+  for (const t of ["task_started","goals_seeded","scanner_done","intent_emitted","intent_claimed","intent_done","tool_call","http_call","finding_validated","goals_proved","task_finished","task_failed"]) {
+    es.addEventListener(t, append);
+  }
+  es.addEventListener("task_finished", () => { if (es) es.close(); loadDetails(taskId); });
+  loadDetails(taskId);
+}
+async function loadDetails(taskId) {
+  const [gRes, fRes] = await Promise.all([
+    fetch("/tasks/" + encodeURIComponent(taskId) + "/graph"),
+    fetch("/tasks/" + encodeURIComponent(taskId) + "/findings")
+  ]);
+  if (gRes.ok) {
+    const g = await gRes.json();
+    document.getElementById("graph").textContent = JSON.stringify({
+      goals: g.goals,
+      assets: (g.assets || []).length,
+      nodes: (g.nodes || []).length,
+      edges: (g.edges || []).length,
+      coverage: g.coverage
+    }, null, 2);
+  }
+  if (fRes.ok) {
+    const f = await fRes.json();
+    const renderList = (title, items) => {
+      if (!items.length) return "<p><strong>" + esc(title) + " (0)</strong></p>";
+      return "<p><strong>" + esc(title) + " (" + items.length + ")</strong></p>" +
+        items.slice(0, 50).map(item =>
+          "<div style='margin-bottom:8px;padding:8px;border:1px solid #30363d;border-radius:6px;'>" +
+          "<span class='pill " + esc(item.status) + "'>" + esc(item.status) + "</span>" +
+          "<strong>" + esc(item.severity) + "</strong> " + esc(item.title) +
+          " <span style='color:#8b949e;'>(" + esc(item.tool) + " &middot; " + esc(item.file || "") + ")</span></div>"
+        ).join("");
+    };
+    document.getElementById("findings").innerHTML =
+      renderList("Confirmed Headline", f.confirmed || []) +
+      renderList("Appendix (Unconfirmed & Rejected)", f.appendix || []);
+  }
+}
+async function refreshTasks() {
+  const res = await fetch("/tasks");
+  if (!res.ok) return;
+  const data = await res.json();
+  if (data.tasks && data.tasks.length) {
+    document.getElementById("status").textContent = "Latest task: " + data.tasks[0].id + " (" + data.tasks[0].status + ")";
+    loadDetails(data.tasks[0].id);
+  }
+}
+refreshTasks();
+</script>
+</body>
+</html>

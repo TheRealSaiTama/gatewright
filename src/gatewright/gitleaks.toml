@@ -1,0 +1,7 @@
+# Gatewright pins gitleaks to the default ruleset and deliberately ignores any
+# .gitleaks.toml inside the target repository.
+#
+# Without this file, gitleaks falls back to (target path)/.gitleaks.toml, so an
+# untrusted repository could disable the rules that would flag its own secrets.
+[extend]
+useDefault = true

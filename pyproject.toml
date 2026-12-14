@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gatewright"
+version = "0.1.0"
+description = "Security audit for a repository, with an ownership gate and an evidence gate"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+scanners = ["semgrep>=1.100"]
+server = ["fastapi>=0.115", "uvicorn>=0.32", "psycopg[binary]>=3.2"]
+
+[project.scripts]
+gatewright = "gatewright.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gatewright = ["*.toml", "store/migrations/*/*.sql", "api/*.html"]

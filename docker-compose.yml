@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gatewright
+      POSTGRES_PASSWORD: gatewright-dev-password
+      POSTGRES_DB: gatewright
+    ports:
+      - "5432:5432"
+    volumes:
+      - gatewright_pg:/var/lib/postgresql/data
+
+  gatewright:
+    build: .
+    depends_on:
+      - postgres
+    environment:
+      GATEWRIGHT_DB_URL: postgresql://gatewright:gatewright-dev-password@postgres:5432/gatewright
+      SEMGREP_SEND_METRICS: "off"
+    ports:
+      - "8080:8080"
+    entrypoint: ["gatewright", "serve", "--host", "0.0.0.0", "--port", "8080", "--db", "postgresql://gatewright:gatewright-dev-password@postgres:5432/gatewright"]
+
+volumes:
+  gatewright_pg:
