@@ -10,7 +10,7 @@ Agentic security auditor for repositories and verified-owned web targets, built 
 - **Dual-graph store** (`src/gatewright/store/`): PostgreSQL (`migrations/postgres/001_init.sql`) and zero-dependency SQLite parity (`migrations/sqlite/001_init.sql`) covering `tasks`, `task_scope`, `goals`, `constraints`, `assets`, `exploration_nodes`, `exploration_edges`, `anchors`, `findings`, `finding_evidence`, `activity`, and `coverage`.
 - **Engine & Agent roles** (`src/gatewright/engine/`, `src/gatewright/agents/`): `GoalsAgent`, `PlannerAgent`, `WorkerAgent`, and `ValidatorAgent` loop over uncovered directions, enforce strong/fast model routing (with deterministic offline fallback when no LLM API key is configured), and recover stale intents on crash resume.
 - **ToolProxy & Sandbox** (`src/gatewright/proxy/`): Hard-banned offensive/destructive binaries and flags enforced in code, argv-prefix allowlist, stripped env, budget caps, rate governor, per-run nonce untrusted output framing, and `--network=none` Docker sandbox runner.
-- **API & Live Console** (`src/gatewright/api/`): Shared `GatewrightService` with a FastAPI adapter and zero-dependency HTTP/SSE server + live agent-tree console (`console.html`).
+- **API & Live Console** (`src/gatewright/api/`, `frontend/`): Shared `GatewrightService` with a FastAPI adapter and zero-dependency HTTP/SSE server serving the compiled React/TypeScript **Gatewright Bungalow** glassmorphism/neumorphism console (`Sunroom`, `Blueprint Studio`, `Evidence Vault`, `Gatehouse`, `Watchtower`) with Daylight Limestone and Evening Hearth themes.
 
 ## Quickstart
 

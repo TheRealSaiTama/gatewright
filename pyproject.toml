@@ -20,4 +20,4 @@ gatewright = "gatewright.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-gatewright = ["*.toml", "store/migrations/*/*.sql", "api/*.html"]
+gatewright = ["*.toml", "store/migrations/*/*.sql", "api/*.html", "api/static/*", "api/static/assets/*"]

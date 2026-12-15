@@ -13,3 +13,5 @@ scope.json
 .tmp*/
 KEEP_AWAKE.md
 .keepawake_done
+frontend/node_modules/
+.npm-cache/

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -51,7 +52,12 @@ class ApiAndSseConsoleTests(unittest.TestCase):
             try:
                 base = f"http://127.0.0.1:{port}"
                 with urllib.request.urlopen(f"{base}/", timeout=5) as r:
-                    self.assertIn("Gatewright Console", r.read().decode("utf-8"))
+                    html_index = r.read().decode("utf-8")
+                    self.assertIn("Gatewright", html_index)
+                asset_match = re.search(r"/assets/[^\"'>\s]+\.js", html_index)
+                if asset_match:
+                    with urllib.request.urlopen(f"{base}{asset_match.group(0)}", timeout=5) as r:
+                        self.assertEqual(r.status, 200)
                 with urllib.request.urlopen(f"{base}/health", timeout=5) as r:
                     self.assertEqual(json.loads(r.read()), {"ok": True})
 
@@ -88,6 +94,14 @@ class ApiAndSseConsoleTests(unittest.TestCase):
                     sse_body = r.read().decode("utf-8")
                 self.assertIn("event: task_started", sse_body)
                 self.assertIn("event: task_finished", sse_body)
+
+                with urllib.request.urlopen(f"{base}/tasks/{tid}/export/sarif", timeout=5) as r:
+                    sarif = json.loads(r.read())
+                self.assertEqual(sarif["version"], "2.1.0")
+                with urllib.request.urlopen(f"{base}/tasks/{tid}/export/report", timeout=5) as r:
+                    self.assertIn("Gatewright report", r.read().decode("utf-8"))
+                with urllib.request.urlopen(f"{base}/favicon.svg", timeout=5) as r:
+                    self.assertIn("<svg", r.read().decode("utf-8"))
             finally:
                 close_all()
                 thread.join(timeout=5.0)
