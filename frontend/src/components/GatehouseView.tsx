@@ -69,13 +69,13 @@ export const GatehouseView: React.FC<Props> = ({ onAttachScope }) => {
       <section className="glass-panel col-6" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <KeyRound size={14} /> Step 1 · Issue Ownership Challenge
+            <KeyRound size={14} /> Step 1 · Prove You Actually Own This Website
           </span>
-          <span className="pill pill-info">Gate 1 · No proof, no packets</span>
+          <span className="pill pill-info">Gate 1 · No ID, no packets</span>
         </div>
 
         <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Prove you control a web domain before any outbound packets are allowed. Issue a one-time token and publish it via DNS TXT, well-known file, or HTML meta tag.
+          No, you can’t point this at your competitor’s app. Generate a one-time pass below and drop it into your DNS, a well-known file, or a homepage tag so we know you hold the keys.
         </p>
 
         <div style={{ display: "flex", gap: 10 }}>
@@ -138,9 +138,9 @@ export const GatehouseView: React.FC<Props> = ({ onAttachScope }) => {
       <section className="glass-panel col-6" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <ShieldCheck size={14} /> Step 2 · Verify &amp; Sign Scope Artifact
+            <ShieldCheck size={14} /> Step 2 · Check ID &amp; Print Signed Pass
           </span>
-          <span className="pill pill-confirmed">HMAC-SHA256</span>
+          <span className="pill pill-confirmed">Tamper-Proof Pass</span>
         </div>
 
         <div className="neu-track" style={{ alignSelf: "flex-start" }}>

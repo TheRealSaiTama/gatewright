@@ -17,22 +17,24 @@ export const RoomNav: React.FC<Props> = ({
   appendixCount,
   nodeCount,
 }) => {
-  const rooms: Array<{ id: RoomId; label: string; icon: React.ReactNode; badge?: string }> = [
-    { id: "sunroom", label: "Sunroom", icon: <Home size={15} /> },
+  const rooms: Array<{ id: RoomId; label: string; hint: string; icon: React.ReactNode; badge?: string }> = [
+    { id: "sunroom", label: "Living Room", hint: "Plain-English Summary", icon: <Home size={15} /> },
     {
       id: "blueprint",
-      label: "Blueprint Studio",
+      label: "Floorplan",
+      hint: "How Things Connect",
       icon: <Network size={15} />,
       badge: nodeCount ? `${nodeCount}` : undefined,
     },
     {
       id: "vault",
-      label: "Evidence Vault",
+      label: "Receipt Drawer",
+      hint: "Proven vs Fluff",
       icon: <ShieldCheck size={15} />,
       badge: `${confirmedCount} / ${confirmedCount + appendixCount}`,
     },
-    { id: "gatehouse", label: "Gatehouse", icon: <KeyRound size={15} /> },
-    { id: "watchtower", label: "Watchtower", icon: <Compass size={15} /> },
+    { id: "gatehouse", label: "ID Check", hint: "Verify Ownership", icon: <KeyRound size={15} /> },
+    { id: "watchtower", label: "Clipboard", hint: "Threat Map & Logs", icon: <Compass size={15} /> },
   ];
 
   return (
@@ -44,6 +46,7 @@ export const RoomNav: React.FC<Props> = ({
             type="button"
             className={`neu-tab ${activeRoom === r.id ? "active" : ""}`}
             onClick={() => onSelectRoom(r.id)}
+            title={r.hint}
           >
             {r.icon}
             <span>{r.label}</span>

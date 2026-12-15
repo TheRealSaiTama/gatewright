@@ -10,6 +10,7 @@ import { BungalowHeader } from "./components/BungalowHeader";
 import { DualGraphExplorer } from "./components/DualGraphExplorer";
 import { EvidenceVault } from "./components/EvidenceVault";
 import { GatehouseView } from "./components/GatehouseView";
+import { LandingPage } from "./components/LandingPage";
 import { RoomNav } from "./components/RoomNav";
 import { SunroomView } from "./components/SunroomView";
 import { WatchtowerView } from "./components/WatchtowerView";
@@ -26,6 +27,7 @@ import type {
 
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<ThemeMode>("daylight");
+  const [view, setView] = useState<"landing" | "console">("landing");
   const [activeRoom, setActiveRoom] = useState<RoomId>("sunroom");
   const [vaultSeverity, setVaultSeverity] = useState<Severity | "all">("all");
 
@@ -48,7 +50,8 @@ export const App: React.FC = () => {
   const [launching, setLaunching] = useState(false);
   const [launchError, setLaunchError] = useState<string | null>(null);
 
-  const esRef = useRef<EventSource | null>(null);
+  const selectedRef = useRef(selectedTaskId);
+  selectedRef.current = selectedTaskId;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -61,10 +64,21 @@ export const App: React.FC = () => {
         getTaskGraph(taskId),
         getTaskFindings(taskId),
       ]);
+      if (selectedRef.current !== taskId) return;
       setGraph(g);
       setFindings(f);
+      if (g.task.status !== "running") {
+        setEvents(
+          (g.activity || []).map((a) => ({
+            type: a.action,
+            timestamp: a.created_at,
+            actor: a.actor,
+            ...a.detail,
+          }))
+        );
+      }
     } catch {
-      // Ignore transient poll errors during initialization
+      // Ignore transient poll errors
     }
   }, []);
 
@@ -72,30 +86,43 @@ export const App: React.FC = () => {
     try {
       const res = await listTasks();
       setTasks(res.tasks);
-      if (res.tasks.length > 0 && !selectedTaskId) {
+      if (res.tasks.length > 0 && !selectedRef.current) {
         setSelectedTaskId(res.tasks[0].id);
       }
     } catch {
-      // Ignore if backend unavailable yet
+      // Ignore if backend unavailable
     }
-  }, [selectedTaskId]);
+  }, []);
 
   useEffect(() => {
     refreshAll();
   }, [refreshAll]);
 
+  const selectedTask = tasks.find((t) => t.id === selectedTaskId);
+  const selectedStatus = selectedTask?.status;
+
   useEffect(() => {
     if (!selectedTaskId) return;
     loadTaskDetails(selectedTaskId);
 
-    if (esRef.current) {
-      esRef.current.close();
-      esRef.current = null;
+    // Only open a live EventSource stream while the task is actively running.
+    if (selectedStatus !== "running") {
+      setSseConnected(false);
+      return;
     }
+
     setEvents([]);
     const es = new EventSource(`/tasks/${encodeURIComponent(selectedTaskId)}/events`);
-    esRef.current = es;
     setSseConnected(true);
+
+    let pendingTimer: number | null = null;
+    const scheduleRefresh = () => {
+      if (pendingTimer !== null) return;
+      pendingTimer = window.setTimeout(() => {
+        pendingTimer = null;
+        loadTaskDetails(selectedTaskId);
+      }, 900);
+    };
 
     const onEvent = (e: MessageEvent) => {
       try {
@@ -104,24 +131,26 @@ export const App: React.FC = () => {
       } catch {
         // ignore malformed frame
       }
+      scheduleRefresh();
+    };
+
+    const finish = () => {
+      setSseConnected(false);
+      es.close();
+      if (pendingTimer !== null) {
+        window.clearTimeout(pendingTimer);
+        pendingTimer = null;
+      }
+      refreshAll();
       loadTaskDetails(selectedTaskId);
     };
 
     for (const evtType of SSE_EVENT_TYPES) {
+      if (evtType === "task_finished" || evtType === "task_failed") continue;
       es.addEventListener(evtType, onEvent as EventListener);
     }
-    es.addEventListener("task_finished", () => {
-      setSseConnected(false);
-      es.close();
-      refreshAll();
-      loadTaskDetails(selectedTaskId);
-    });
-    es.addEventListener("task_failed", () => {
-      setSseConnected(false);
-      es.close();
-      refreshAll();
-      loadTaskDetails(selectedTaskId);
-    });
+    es.addEventListener("task_finished", finish);
+    es.addEventListener("task_failed", finish);
     es.onerror = () => {
       setSseConnected(false);
       es.close();
@@ -129,9 +158,10 @@ export const App: React.FC = () => {
 
     return () => {
       setSseConnected(false);
+      if (pendingTimer !== null) window.clearTimeout(pendingTimer);
       es.close();
     };
-  }, [selectedTaskId, loadTaskDetails, refreshAll]);
+  }, [selectedTaskId, selectedStatus, loadTaskDetails, refreshAll]);
 
   async function handleLaunch() {
     setLaunching(true);
@@ -146,6 +176,7 @@ export const App: React.FC = () => {
       await refreshAll();
       setSelectedTaskId(res.task_id);
       setActiveRoom("sunroom");
+      setView("console");
     } catch (err) {
       setLaunchError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -166,76 +197,105 @@ export const App: React.FC = () => {
   return (
     <div className="bungalow-stage">
       <div className="bungalow-shell">
-        <BungalowHeader
-          theme={theme}
-          onToggleTheme={() =>
-            setTheme((t) => (t === "daylight" ? "hearth" : "daylight"))
-          }
-          tasks={tasks}
-          selectedTaskId={selectedTaskId}
-          onSelectTask={(id) => setSelectedTaskId(id)}
-          onRefresh={() => {
-            refreshAll();
-            if (selectedTaskId) loadTaskDetails(selectedTaskId);
-          }}
-          mode={mode}
-          onChangeMode={setMode}
-          target={target}
-          onChangeTarget={setTarget}
-          selectedScanners={selectedScanners}
-          onToggleScanner={handleToggleScanner}
-          attachedScope={attachedScope}
-          onOpenGatehouse={() => setActiveRoom("gatehouse")}
-          onLaunch={handleLaunch}
-          launching={launching}
-          launchError={launchError}
-          sseConnected={sseConnected}
-        />
-
-        <RoomNav
-          activeRoom={activeRoom}
-          onSelectRoom={(r) => {
-            if (r !== "vault") setVaultSeverity("all");
-            setActiveRoom(r);
-          }}
-          confirmedCount={findings?.confirmed_total ?? 0}
-          appendixCount={findings?.appendix_total ?? 0}
-          nodeCount={graph?.nodes.length ?? 0}
-        />
-
-        <main>
-          {activeRoom === "sunroom" && (
-            <SunroomView
-              graph={graph}
-              findings={findings}
-              events={events}
-              onInspectVault={(sev) => {
-                setVaultSeverity(sev || "all");
-                setActiveRoom("vault");
+        {view === "landing" ? (
+          <LandingPage
+            theme={theme}
+            onToggleTheme={() =>
+              setTheme((t) => (t === "daylight" ? "hearth" : "daylight"))
+            }
+            tasks={tasks}
+            findings={findings}
+            mode={mode}
+            onChangeMode={setMode}
+            target={target}
+            onChangeTarget={setTarget}
+            onLaunch={handleLaunch}
+            launching={launching}
+            launchError={launchError}
+            onEnterConsole={() => {
+              setActiveRoom("sunroom");
+              setView("console");
+            }}
+            onOpenGatehouse={() => {
+              setActiveRoom("gatehouse");
+              setView("console");
+            }}
+          />
+        ) : (
+          <>
+            <BungalowHeader
+              theme={theme}
+              onToggleTheme={() =>
+                setTheme((t) => (t === "daylight" ? "hearth" : "daylight"))
+              }
+              tasks={tasks}
+              selectedTaskId={selectedTaskId}
+              onSelectTask={(id) => setSelectedTaskId(id)}
+              onRefresh={() => {
+                refreshAll();
+                if (selectedTaskId) loadTaskDetails(selectedTaskId);
               }}
-              onOpenBlueprint={() => setActiveRoom("blueprint")}
+              mode={mode}
+              onChangeMode={setMode}
+              target={target}
+              onChangeTarget={setTarget}
+              selectedScanners={selectedScanners}
+              onToggleScanner={handleToggleScanner}
+              attachedScope={attachedScope}
+              onOpenGatehouse={() => setActiveRoom("gatehouse")}
+              onOpenPorch={() => setView("landing")}
+              onLaunch={handleLaunch}
+              launching={launching}
+              launchError={launchError}
+              sseConnected={sseConnected}
             />
-          )}
 
-          {activeRoom === "blueprint" && <DualGraphExplorer graph={graph} />}
-
-          {activeRoom === "vault" && (
-            <EvidenceVault findings={findings} initialSeverity={vaultSeverity} />
-          )}
-
-          {activeRoom === "gatehouse" && (
-            <GatehouseView
-              onAttachScope={(verifiedUrl, scope) => {
-                setAttachedScope(scope);
-                setTarget(verifiedUrl);
-                setMode("url");
-                setActiveRoom("sunroom");
+            <RoomNav
+              activeRoom={activeRoom}
+              onSelectRoom={(r) => {
+                if (r !== "vault") setVaultSeverity("all");
+                setActiveRoom(r);
               }}
+              confirmedCount={findings?.confirmed_total ?? 0}
+              appendixCount={findings?.appendix_total ?? 0}
+              nodeCount={graph?.nodes.length ?? 0}
             />
-          )}
 
-          {activeRoom === "watchtower" && <WatchtowerView graph={graph} />}
-        </main>
+            <main>
+              {activeRoom === "sunroom" && (
+                <SunroomView
+                  graph={graph}
+                  findings={findings}
+                  events={events}
+                  onInspectVault={(sev) => {
+                    setVaultSeverity(sev || "all");
+                    setActiveRoom("vault");
+                  }}
+                  onOpenBlueprint={() => setActiveRoom("blueprint")}
+                />
+              )}
+
+              {activeRoom === "blueprint" && <DualGraphExplorer graph={graph} />}
+
+              {activeRoom === "vault" && (
+                <EvidenceVault findings={findings} initialSeverity={vaultSeverity} />
+              )}
+
+              {activeRoom === "gatehouse" && (
+                <GatehouseView
+                  onAttachScope={(verifiedUrl, scope) => {
+                    setAttachedScope(scope);
+                    setTarget(verifiedUrl);
+                    setMode("url");
+                    setActiveRoom("sunroom");
+                  }}
+                />
+              )}
+
+              {activeRoom === "watchtower" && <WatchtowerView graph={graph} />}
+            </main>
+          </>
+        )}
       </div>
     </div>
   );

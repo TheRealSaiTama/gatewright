@@ -66,9 +66,9 @@ export const SunroomView: React.FC<Props> = ({
       <section className="glass-panel interactive col-4" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <ShieldCheck size={14} /> Evidence Gate
+            <ShieldCheck size={14} /> Real Trouble vs Scanner Drama
           </span>
-          <span className="pill pill-confirmed">{confirmedRatio}% confirmed</span>
+          <span className="pill pill-confirmed">{confirmedRatio}% actually proven</span>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -116,7 +116,7 @@ export const SunroomView: React.FC<Props> = ({
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
             <div style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
-              Validator-confirmed headline issues vs <strong>{appendix.length}</strong> demoted or unconfirmed in appendix.
+              <strong>{confirmed.length}</strong> real issues verified with proof. The other <strong>{appendix.length}</strong> were test code, unreachable, or false alarms. You’re welcome.
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
               {(["critical", "high", "medium", "low"] as Severity[]).map((sev) => (
@@ -140,7 +140,7 @@ export const SunroomView: React.FC<Props> = ({
       <section className="glass-panel interactive col-4" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <Target size={14} /> Dual-Graph Coverage
+            <Target size={14} /> Rooms &amp; Clues Mapped
           </span>
           <button
             type="button"
@@ -148,25 +148,25 @@ export const SunroomView: React.FC<Props> = ({
             style={{ padding: "5px 10px", fontSize: 11.5 }}
             onClick={onOpenBlueprint}
           >
-            Open Studio
+            See Floorplan
           </button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
           <div className="glass-panel glass-panel-tight" style={{ boxShadow: "none" }}>
-            <div className="section-label">Assets</div>
+            <div className="section-label">Files &amp; Deps</div>
             <div className="metric-num" style={{ fontSize: "1.6rem", marginTop: 4 }}>
               {graph?.assets.length ?? 0}
             </div>
           </div>
           <div className="glass-panel glass-panel-tight" style={{ boxShadow: "none" }}>
-            <div className="section-label">Nodes</div>
+            <div className="section-label">Clues</div>
             <div className="metric-num" style={{ fontSize: "1.6rem", marginTop: 4 }}>
               {graph?.nodes.length ?? 0}
             </div>
           </div>
           <div className="glass-panel glass-panel-tight" style={{ boxShadow: "none" }}>
-            <div className="section-label">Edges</div>
+            <div className="section-label">Links</div>
             <div className="metric-num" style={{ fontSize: "1.6rem", marginTop: 4 }}>
               {graph?.edges.length ?? 0}
             </div>
@@ -175,7 +175,7 @@ export const SunroomView: React.FC<Props> = ({
 
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 6, color: "var(--text-secondary)" }}>
-            <span>Planner directions covered</span>
+            <span>Inspection checklist finished</span>
             <strong>{coveredCount} / {coverage.length} ({coveragePct}%)</strong>
           </div>
           <div style={{ height: 10, borderRadius: 999, background: "var(--neu-surface)", boxShadow: "var(--neu-pressed)", overflow: "hidden" }}>
@@ -196,20 +196,20 @@ export const SunroomView: React.FC<Props> = ({
       <section className="glass-panel interactive col-4" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <Activity size={14} /> ToolProxy Telemetry
+            <Activity size={14} /> Safety Guardrail Meter
           </span>
           <span className="pill pill-info">{graph?.task.phase || "idle"}</span>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           <div className="glass-panel glass-panel-tight" style={{ boxShadow: "none" }}>
-            <div className="section-label">Tool Calls</div>
+            <div className="section-label">Checks Run</div>
             <div className="metric-num" style={{ fontSize: "1.55rem", marginTop: 4 }}>
               {graph?.task.usage?.tool_calls ?? scannerRuns.length}
             </div>
           </div>
           <div className="glass-panel glass-panel-tight" style={{ boxShadow: "none" }}>
-            <div className="section-label">HTTP / Tokens</div>
+            <div className="section-label">Web Pokes / AI</div>
             <div className="metric-num" style={{ fontSize: "1.55rem", marginTop: 4 }}>
               {graph?.task.usage?.http_requests ?? 0} / {graph?.task.usage?.llm_tokens ?? 0}
             </div>
@@ -245,10 +245,10 @@ export const SunroomView: React.FC<Props> = ({
       <section className="glass-panel col-5" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="section-label">
-            <CheckCircle2 size={14} /> Goals &amp; Enforced Brakes
+            <CheckCircle2 size={14} /> House Rules &amp; Checklist
           </span>
           <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-            {graph?.goals.filter((g) => g.status === "proved").length ?? 0}/{graph?.goals.length ?? 0} proved
+            {graph?.goals.filter((g) => g.status === "proved").length ?? 0}/{graph?.goals.length ?? 0} done
           </span>
         </div>
 
@@ -276,7 +276,7 @@ export const SunroomView: React.FC<Props> = ({
 
         <div style={{ paddingTop: 8, borderTop: "1px solid var(--glass-border-subtle)", display: "flex", flexDirection: "column", gap: 6 }}>
           <span className="section-label">
-            <Lock size={12} /> Code-Enforced Constraints
+            <Lock size={12} /> Rules the AI Cannot Bypass (Even if Tricked)
           </span>
           {(graph?.constraints || []).map((c) => (
             <div key={c.id} style={{ fontSize: 12, color: "var(--text-secondary)", display: "flex", gap: 8, alignItems: "baseline" }}>
@@ -291,7 +291,7 @@ export const SunroomView: React.FC<Props> = ({
       <section className="glass-panel col-7" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <span className="section-label">
-            <Radio size={14} /> Agent Execution Tree &amp; Stream
+            <Radio size={14} /> Who’s Doing What Inside the House
           </span>
           <div className="neu-track">
             <button
@@ -300,7 +300,7 @@ export const SunroomView: React.FC<Props> = ({
               style={{ padding: "5px 11px", fontSize: 12 }}
               onClick={() => setTreeTab("tree")}
             >
-              Agent Tree ({intents.length} intents · {facts.length} facts)
+              Agent Steps ({intents.length} jobs · {facts.length} clues)
             </button>
             <button
               type="button"
@@ -308,7 +308,7 @@ export const SunroomView: React.FC<Props> = ({
               style={{ padding: "5px 11px", fontSize: 12 }}
               onClick={() => setTreeTab("sse")}
             >
-              Live SSE ({events.length})
+              Activity Stream ({events.length})
             </button>
           </div>
         </div>

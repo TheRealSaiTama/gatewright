@@ -176,7 +176,7 @@ export const DualGraphExplorer: React.FC<Props> = ({ graph }) => {
                   setSelectedId(null);
                 }}
               >
-                Exploration Graph ({graph?.nodes.length ?? 0})
+                Detective Trail ({graph?.nodes.length ?? 0})
               </button>
               <button
                 type="button"
@@ -187,7 +187,7 @@ export const DualGraphExplorer: React.FC<Props> = ({ graph }) => {
                   setSelectedId(null);
                 }}
               >
-                Asset Graph ({graph?.assets.length ?? 0})
+                House Inventory ({graph?.assets.length ?? 0})
               </button>
             </div>
 

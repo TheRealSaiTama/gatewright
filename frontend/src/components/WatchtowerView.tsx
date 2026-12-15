@@ -28,7 +28,7 @@ export const WatchtowerView: React.FC<Props> = ({ graph }) => {
       <section className="glass-panel col-5" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <span className="section-label">
-            <Shield size={14} /> Threat Model &amp; Artefacts
+            <Shield size={14} /> Plain-English Threat Map &amp; Downloads
           </span>
           {taskId && (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -73,7 +73,7 @@ export const WatchtowerView: React.FC<Props> = ({ graph }) => {
       <section className="glass-panel col-7" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <span className="section-label">
-            <Compass size={14} /> ToolProxy Redacted Activity Ledger ({activities.length})
+            <Compass size={14} /> Guard’s Clipboard (Every Command Run, Secrets Masked) ({activities.length})
           </span>
           <input
             aria-label="Filter activity ledger"

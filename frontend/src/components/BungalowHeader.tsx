@@ -17,6 +17,7 @@ interface Props {
   onToggleScanner: (name: string) => void;
   attachedScope: ScopeArtifact | null;
   onOpenGatehouse: () => void;
+  onOpenPorch: () => void;
   onLaunch: () => void;
   launching: boolean;
   launchError: string | null;
@@ -40,6 +41,7 @@ export const BungalowHeader: React.FC<Props> = ({
   onToggleScanner,
   attachedScope,
   onOpenGatehouse,
+  onOpenPorch,
   onLaunch,
   launching,
   launchError,
@@ -96,16 +98,19 @@ export const BungalowHeader: React.FC<Props> = ({
               </h1>
               <span className={`pill pill-${activeTask?.status || "completed"}`}>
                 <span className={`pulse-dot ${isRunning ? "running" : ""}`} />
-                {isRunning ? "Live Stream" : activeTask ? activeTask.status : "Ready"}
+                {isRunning ? "Agents Working" : activeTask ? activeTask.status : "Ready"}
               </span>
             </div>
             <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 2 }}>
-              Architectural Security Bungalow · Ownership Gate + Dual-Graph Evidence Gate
+              The Security Bungalow · Checks your code &amp; sites without crying wolf
             </div>
           </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <button className="neu-btn" type="button" onClick={onOpenPorch} title="Back to Front Porch landing page">
+            <span>Front Porch</span>
+          </button>
           <select
             aria-label="Select audit task"
             className="neu-select"
@@ -158,14 +163,14 @@ export const BungalowHeader: React.FC<Props> = ({
               className={`neu-tab ${mode === "repo" ? "active" : ""}`}
               onClick={() => onChangeMode("repo")}
             >
-              Mode A · Repo
+              GitHub Repo
             </button>
             <button
               type="button"
               className={`neu-tab ${mode === "url" ? "active" : ""}`}
               onClick={() => onChangeMode("url")}
             >
-              Mode B · Verified URL
+              Owned Website
             </button>
           </div>
 
@@ -189,7 +194,7 @@ export const BungalowHeader: React.FC<Props> = ({
             onClick={onLaunch}
           >
             <Play size={14} />
-            <span>{launching ? "Starting..." : "Launch Audit"}</span>
+            <span>{launching ? "Starting..." : "Run Check"}</span>
           </button>
         </div>
 

@@ -71,7 +71,7 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
               }}
             >
               <ShieldCheck size={14} />
-              Confirmed Headline ({findings?.confirmed_total ?? 0})
+              Actually Broken ({findings?.confirmed_total ?? 0})
             </button>
             <button
               type="button"
@@ -82,7 +82,7 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
               }}
             >
               <ShieldAlert size={14} />
-              Appendix: Unconfirmed &amp; Rejected ({findings?.appendix_total ?? 0})
+              Probably Fluff / Test Code ({findings?.appendix_total ?? 0})
             </button>
             <button
               type="button"
@@ -177,7 +177,7 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
                   </div>
                 </div>
                 <span className="neu-btn" style={{ padding: "6px 11px", fontSize: 12 }}>
-                  Inspect Evidence
+                  Show Receipt
                 </span>
               </div>
 
@@ -258,11 +258,11 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div className="section-label">
-                Fresh Validator Evidence ({selectedEvidence.length})
+                Skeptic Agent Replay Receipts ({selectedEvidence.length})
               </div>
               {selectedEvidence.length === 0 ? (
                 <div className="glass-panel glass-panel-tight" style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                  No replay evidence attached; finding remains unconfirmed/demoted.
+                  Nobody could prove this one works, so it sits quietly in the fluff drawer.
                 </div>
               ) : (
                 selectedEvidence.map((ev) => (
