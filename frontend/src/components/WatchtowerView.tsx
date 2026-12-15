@@ -96,8 +96,8 @@ export const WatchtowerView: React.FC<Props> = ({ graph }) => {
               return (
                 <div
                   key={a.id}
-                  className="glass-panel glass-panel-tight"
-                  style={{ boxShadow: "none", display: "flex", flexDirection: "column", gap: 6 }}
+                  className="glass-item"
+                  style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 6 }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

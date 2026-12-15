@@ -153,6 +153,21 @@ body {
   -webkit-backdrop-filter: none;
 }
 
+.glass-item {
+  position: relative;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 10px 26px -12px rgba(72, 62, 48, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  padding: 18px 22px;
+  transition: transform 0.25s var(--ease-architectural), background 0.2s ease, box-shadow 0.25s var(--ease-architectural);
+}
+
+.glass-item.interactive:hover {
+  background: var(--glass-bg-hover);
+  transform: translateY(-2px);
+}
+
 /* Typography */
 .display-title {
   font-family: var(--font-display);

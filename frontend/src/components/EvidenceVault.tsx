@@ -158,8 +158,8 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
           filtered.slice(0, limit).map((f) => (
             <article
               key={f.id}
-              className="glass-panel interactive"
-              style={{ cursor: "pointer", padding: "18px 22px" }}
+              className="glass-item interactive"
+              style={{ cursor: "pointer" }}
               onClick={() => setSelected(f)}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
