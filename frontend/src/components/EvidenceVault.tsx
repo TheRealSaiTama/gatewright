@@ -22,6 +22,15 @@ export const EvidenceVault: React.FC<Props> = ({ findings, initialSeverity = "al
     setSeverity(initialSeverity);
   }, [initialSeverity]);
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
   const allTools = useMemo(() => {
     const items = [...(findings?.confirmed || []), ...(findings?.appendix || [])];
     return Array.from(new Set(items.map((f) => f.tool))).sort();

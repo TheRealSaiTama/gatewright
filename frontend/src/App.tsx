@@ -6,6 +6,7 @@ import {
   SSE_EVENT_TYPES,
   startTask,
 } from "./api";
+import { ArchitecturalLanding } from "./components/ArchitecturalLanding";
 import { BungalowHeader } from "./components/BungalowHeader";
 import { DualGraphExplorer } from "./components/DualGraphExplorer";
 import { EvidenceVault } from "./components/EvidenceVault";
@@ -25,9 +26,19 @@ import type {
   ThemeMode,
 } from "./types";
 
+type RouteView = "architectural" | "landing" | "console";
+
+function readRouteView(): RouteView {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/landing") return "architectural";
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("view") === "console") return "console";
+  return "landing";
+}
+
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<ThemeMode>("daylight");
-  const [view, setView] = useState<"landing" | "console">("landing");
+  const [view, setView] = useState<RouteView>(readRouteView);
   const [activeRoom, setActiveRoom] = useState<RoomId>("sunroom");
   const [vaultSeverity, setVaultSeverity] = useState<Severity | "all">("all");
 
@@ -56,6 +67,27 @@ export const App: React.FC = () => {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
+
+  const navigateView = useCallback((nextView: RouteView, room?: RoomId) => {
+    if (room) setActiveRoom(room);
+    setView(nextView);
+    const targetUrl =
+      nextView === "architectural"
+        ? "/landing"
+        : nextView === "console"
+          ? "/?view=console"
+          : "/";
+    if (`${window.location.pathname}${window.location.search}` !== targetUrl) {
+      window.history.pushState({}, "", targetUrl);
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => setView(readRouteView());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   const loadTaskDetails = useCallback(async (taskId: string) => {
     if (!taskId) return;
@@ -176,7 +208,9 @@ export const App: React.FC = () => {
       await refreshAll();
       setSelectedTaskId(res.task_id);
       setActiveRoom("sunroom");
-      setView("console");
+      if (view !== "architectural") {
+        navigateView("console", "sunroom");
+      }
     } catch (err) {
       setLaunchError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -191,6 +225,51 @@ export const App: React.FC = () => {
           ? prev.filter((s) => s !== name)
           : prev
         : [...prev, name]
+    );
+  }
+
+  if (view === "architectural") {
+    return (
+      <ArchitecturalLanding
+        tasks={tasks}
+        selectedTaskId={selectedTaskId}
+        onSelectTask={(id) => setSelectedTaskId(id)}
+        onRefresh={() => {
+          refreshAll();
+          if (selectedTaskId) loadTaskDetails(selectedTaskId);
+        }}
+        graph={graph}
+        findings={findings}
+        events={events}
+        sseConnected={sseConnected}
+        mode={mode}
+        onChangeMode={setMode}
+        target={target}
+        onChangeTarget={setTarget}
+        selectedScanners={selectedScanners}
+        onToggleScanner={handleToggleScanner}
+        attachedScope={attachedScope}
+        onAttachScope={(verifiedUrl, scope) => {
+          setAttachedScope(scope);
+          setTarget(verifiedUrl);
+          setMode("url");
+          setActiveRoom("sunroom");
+        }}
+        onLaunch={handleLaunch}
+        launching={launching}
+        launchError={launchError}
+        activeRoom={activeRoom}
+        onSelectRoom={(r) => {
+          if (r !== "vault") setVaultSeverity("all");
+          setActiveRoom(r);
+        }}
+        vaultSeverity={vaultSeverity}
+        onInspectVault={(sev) => {
+          setVaultSeverity(sev || "all");
+          setActiveRoom("vault");
+        }}
+        onOpenPorch={() => navigateView("landing")}
+      />
     );
   }
 
@@ -212,14 +291,9 @@ export const App: React.FC = () => {
             onLaunch={handleLaunch}
             launching={launching}
             launchError={launchError}
-            onEnterConsole={() => {
-              setActiveRoom("sunroom");
-              setView("console");
-            }}
-            onOpenGatehouse={() => {
-              setActiveRoom("gatehouse");
-              setView("console");
-            }}
+            onEnterConsole={() => navigateView("console", "sunroom")}
+            onOpenGatehouse={() => navigateView("console", "gatehouse")}
+            onOpenSpec={() => navigateView("architectural")}
           />
         ) : (
           <>
@@ -243,7 +317,8 @@ export const App: React.FC = () => {
               onToggleScanner={handleToggleScanner}
               attachedScope={attachedScope}
               onOpenGatehouse={() => setActiveRoom("gatehouse")}
-              onOpenPorch={() => setView("landing")}
+              onOpenPorch={() => navigateView("landing")}
+              onOpenSpec={() => navigateView("architectural")}
               onLaunch={handleLaunch}
               launching={launching}
               launchError={launchError}

@@ -25,6 +25,7 @@ interface Props {
   launchError: string | null;
   onEnterConsole: () => void;
   onOpenGatehouse: () => void;
+  onOpenSpec?: () => void;
 }
 
 const WITTY_ASIDES = [
@@ -48,6 +49,7 @@ export const LandingPage: React.FC<Props> = ({
   launchError,
   onEnterConsole,
   onOpenGatehouse,
+  onOpenSpec,
 }) => {
   const [asideIdx, setAsideIdx] = useState(0);
   const confirmedTotal = findings?.confirmed_total ?? 80;
@@ -108,6 +110,11 @@ export const LandingPage: React.FC<Props> = ({
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          {onOpenSpec && (
+            <button type="button" className="neu-btn" onClick={onOpenSpec}>
+              <span>Product Spec (/landing)</span>
+            </button>
+          )}
           <button type="button" className="neu-btn" onClick={onToggleTheme}>
             {theme === "daylight" ? <Moon size={15} /> : <Sun size={15} />}
             <span>{theme === "daylight" ? "Evening Hearth" : "Daylight Stone"}</span>

@@ -54,6 +54,13 @@ class ApiAndSseConsoleTests(unittest.TestCase):
                 with urllib.request.urlopen(f"{base}/", timeout=5) as r:
                     html_index = r.read().decode("utf-8")
                     self.assertIn("Gatewright", html_index)
+                with urllib.request.urlopen(f"{base}/landing", timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertIn("Gatewright", r.read().decode("utf-8"))
+                with urllib.request.urlopen(f"{base}/screenshots/vault.png", timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(r.headers.get_content_type(), "image/png")
+                    self.assertTrue(r.read(8).startswith(b"\x89PNG"))
                 asset_match = re.search(r"/assets/[^\"'>\s]+\.js", html_index)
                 if asset_match:
                     with urllib.request.urlopen(f"{base}{asset_match.group(0)}", timeout=5) as r:

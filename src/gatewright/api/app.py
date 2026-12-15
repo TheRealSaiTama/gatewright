@@ -268,11 +268,23 @@ def create_fastapi_app(db_target: str | Path = "gatewright.db"):
     async def console():
         return Response(content=_index_html(), media_type="text/html; charset=utf-8")
 
+    @app.get("/landing", response_class=HTMLResponse)
+    async def landing():
+        return Response(content=_index_html(), media_type="text/html; charset=utf-8")
+
     @app.get("/assets/{asset_path:path}")
     async def static_asset(asset_path: str):
         found = _static_file(f"assets/{asset_path}")
         if found is None:
             raise HTTPException(status_code=404, detail="asset not found")
+        payload, mime = found
+        return Response(content=payload, media_type=mime)
+
+    @app.get("/screenshots/{asset_path:path}")
+    async def screenshot_asset(asset_path: str):
+        found = _static_file(f"screenshots/{asset_path}")
+        if found is None:
+            raise HTTPException(status_code=404, detail="screenshot not found")
         payload, mime = found
         return Response(content=payload, media_type=mime)
 
@@ -492,10 +504,10 @@ def create_stdlib_server(
 
         def do_GET(self) -> None:  # noqa: N802
             path = urlparse(self.path).path
-            if path == "/":
+            if path in ("/", "/landing", "/landing/"):
                 self._send_bytes(HTTPStatus.OK, _index_html(), "text/html; charset=utf-8")
                 return
-            if path.startswith("/assets/") or path in ("/favicon.svg", "/vite.svg"):
+            if path.startswith("/assets/") or path.startswith("/screenshots/") or path in ("/favicon.svg", "/vite.svg"):
                 found = _static_file(path)
                 if found is not None:
                     self._send_bytes(HTTPStatus.OK, found[0], found[1])

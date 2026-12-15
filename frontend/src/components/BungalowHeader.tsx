@@ -18,6 +18,7 @@ interface Props {
   attachedScope: ScopeArtifact | null;
   onOpenGatehouse: () => void;
   onOpenPorch: () => void;
+  onOpenSpec?: () => void;
   onLaunch: () => void;
   launching: boolean;
   launchError: string | null;
@@ -42,6 +43,7 @@ export const BungalowHeader: React.FC<Props> = ({
   attachedScope,
   onOpenGatehouse,
   onOpenPorch,
+  onOpenSpec,
   onLaunch,
   launching,
   launchError,
@@ -111,6 +113,11 @@ export const BungalowHeader: React.FC<Props> = ({
           <button className="neu-btn" type="button" onClick={onOpenPorch} title="Back to Front Porch landing page">
             <span>Front Porch</span>
           </button>
+          {onOpenSpec && (
+            <button className="neu-btn" type="button" onClick={onOpenSpec} title="Open product landing page (/landing)">
+              <span>/landing</span>
+            </button>
+          )}
           <select
             aria-label="Select audit task"
             className="neu-select"
