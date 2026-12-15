@@ -288,6 +288,14 @@ def create_fastapi_app(db_target: str | Path = "gatewright.db"):
         payload, mime = found
         return Response(content=payload, media_type=mime)
 
+    @app.get("/favicon.svg")
+    async def favicon_svg():
+        found = _static_file("favicon.svg")
+        if found is None:
+            raise HTTPException(status_code=404, detail="favicon not found")
+        payload, mime = found
+        return Response(content=payload, media_type=mime)
+
     @app.get("/health")
     async def health() -> dict[str, bool]:
         return {"ok": True}

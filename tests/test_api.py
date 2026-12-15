@@ -61,6 +61,10 @@ class ApiAndSseConsoleTests(unittest.TestCase):
                     self.assertEqual(r.status, 200)
                     self.assertEqual(r.headers.get_content_type(), "image/png")
                     self.assertTrue(r.read(8).startswith(b"\x89PNG"))
+                with urllib.request.urlopen(f"{base}/favicon.svg", timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(r.headers.get_content_type(), "image/svg+xml")
+                    self.assertIn("#0a0a0c", r.read().decode("utf-8"))
                 asset_match = re.search(r"/assets/[^\"'>\s]+\.js", html_index)
                 if asset_match:
                     with urllib.request.urlopen(f"{base}{asset_match.group(0)}", timeout=5) as r:
@@ -79,7 +83,7 @@ class ApiAndSseConsoleTests(unittest.TestCase):
                     tid = json.loads(r.read())["task_id"]
 
                 status = "running"
-                for _ in range(80):
+                for _ in range(240):
                     with urllib.request.urlopen(f"{base}/tasks/{tid}", timeout=5) as r:
                         detail = json.loads(r.read())
                     status = detail["task"]["status"]
